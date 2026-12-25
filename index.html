@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>لحظة</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;font:500 18px/1.8 system-ui,sans-serif;background:light-dark(#fff,#131217);color:light-dark(#17161b,#f5f4f7);text-align:center;padding:24px;box-sizing:border-box}</style></head>
+<body><p id="m">لحظة، تفتح الحين...</p>
+<script>
+(async()=>{const m=document.getElementById('m'),no=t=>{m.textContent=t};
+const k=location.hash.slice(1).split('~')[0];if(!/^[\w-]{22}$/.test(k))return no('الرابط ناقص. افتحه من الباركود أو انسخه كامل.');
+try{const b=new Uint8Array(await(await fetch('d.bin',{cache:'no-cache'})).arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+let z;try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))}catch{return no('الرابط ما هو صحيح. افتحه من الباركود أو انسخه كامل.')}
+const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(h);document.close()}catch(e){no('ما قدرت أفتحها. تأكد من الاتصال، وجرّب متصفح محدّث.')}})();
+</script></body></html>
