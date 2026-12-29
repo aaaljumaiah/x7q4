@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><title>GPT</title>
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;font:500 15px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;background:transparent;color:light-dark(#17161b,#f5f4f7)}#w{padding:14px 16px}h1{font-size:17px;margin:0 0 2px}p{margin:0 0 10px;color:light-dark(#5b5964,#bcb9c6)}button{font:inherit;font-weight:700;min-height:46px;padding:8px 22px;border:0;border-radius:10px;background:light-dark(#c8102e,#e0142f);color:#fff;cursor:pointer}button:disabled{opacity:.6}button:focus-visible{outline:3px solid light-dark(#17161b,#fff);outline-offset:2px}#s:empty{display:none}#s{margin:10px 0 0}</style></head>
+<body><div id="w"><h1>شغّل GPT</h1><p>يفهم أي سؤال ويرد مثل ChatGPT. مجاني بحصة شهرية من Puter. بتنفتح لك نافذة مرة وحدة، وأسئلتك ومعها أرقام القنوات تنرسل لهم عشان يجاوب.</p><button id="b">شغّل GPT</button><p id="s" role="status"></p></div>
+<script src="p.js"></script>
+<script>
+(()=>{const P=window.parent,O=location.origin,$=i=>document.getElementById(i),post=m=>P.postMessage(m,O),stop=new Set;if(P===window)return;
+const size=()=>post({t:'h',h:$('w').offsetHeight+4}),say=t=>{$('s').textContent=t;size()};
+const code=e=>{const s=JSON.stringify([e?.code,e?.error,e?.message,e?.msg,e?.status,String(e)]).toLowerCase();return/insufficient|402|quota|allowance|usage.limit|credit/.test(s)?'quota':/401|token|auth|unauthor/.test(s)?'auth':/429|rate/.test(s)?'rate_limited':/moderation|policy|refus/.test(s)?'refused':'upstream_error'};
+const has=()=>{try{return!!puter?.auth?.isSignedIn()}catch{return false}};
+if(typeof puter==='undefined'){$('b').disabled=true;say('ما اشتغلت الأداة على هالمتصفح.');return}
+$('b').onclick=async()=>{$('b').disabled=true;say('افتح النافذة اللي طلعت لك وكمّل منها.');try{await puter.auth.signIn({attempt_temp_user_creation:true});say('');$('b').disabled=false;post({t:'on'})}catch(e){$('b').disabled=false;const s=String(e?.error||'');say(s==='popup_blocked'?'المتصفح منع النافذة. اسمح بالنوافذ لهالموقع وجرّب مرة ثانية.':s==='auth_window_closed'?'انقفلت النافذة قبل تكمل. اضغط مرة ثانية.':'ما كمل التشغيل. جرّب مرة ثانية، أو افتح الرابط من Safari أو Chrome.')}};
+const run=async m=>{const base={stream:true};if(m.web)base.tools=[{type:'web_search'}];let text='';const go=async o=>{const r=await puter.ai.chat(m.messages,o);if(r&&typeof r[Symbol.asyncIterator]==='function'){for await(const p of r){if(stop.has(m.id))return;const x=p?.text??p?.delta??'';if(typeof x==='string'&&x&&p?.type!=='reasoning'){text+=x;post({t:'d',id:m.id,text})}}}else text=String(r?.message?.content??r??'')};
+ try{try{await go({...base,model:m.model})}catch(e){if(text||!/model|not.?found|unsupported|invalid/i.test(JSON.stringify([e?.code,e?.message,e?.error,String(e)])))throw e;await go({stream:true})}if(!stop.has(m.id))post({t:'end',id:m.id,text})}catch(e){const c=code(e);if(c==='auth')try{puter.auth.signOut()}catch{}post({t:'fail',id:m.id,code:c})}finally{stop.delete(m.id)}};
+addEventListener('message',e=>{if(e.source!==P||e.origin!==O||!e.data)return;const m=e.data;if(m.t==='chat')run(m);else if(m.t==='stop')stop.add(m.id);else if(m.t==='out'){try{puter.auth.signOut()}catch{}post({t:'off'})}});
+size();new ResizeObserver(size).observe($('w'));post({t:'ready',on:has()})})();
+</script></body></html>
